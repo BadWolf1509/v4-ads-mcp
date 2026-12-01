@@ -6,7 +6,10 @@
 > `_archive/`, e aqui fica uma linha. O recorte de 11 a 24/11 (projeto antigo) está em
 > [`_archive/estado-atual-2026-11-11-a-11-24.md`](../_archive/estado-atual-2026-11-11-a-11-24.md).
 
-> **Última sessão:** [`session-2026-11-24-25-handoff.md`](session-2026-11-24-25-handoff.md) — 24–25/11:
+> **Última sessão:** [`session-2026-11-30-handoff.md`](session-2026-11-30-handoff.md) — 26–30/11: resync conferido
+> e conversões offline da MDO (n8n → Data Manager) tiradas do projeto antigo e do MCC da V4.
+>
+> Antes: [`session-2026-11-24-25-handoff.md`](session-2026-11-24-25-handoff.md) — 24–25/11:
 > desligamento da V4, **migração para o projeto `fluxo-certo-ads`** (#283, #284), rebrand para
 > **Fluxo Certo Ads**, Google Ads API no nível **Básico**. Na parte 2, ainda em 25/11:
 > - backup corrigido (#286);
@@ -46,8 +49,9 @@
 | Escopo | **1 conta Google** (`7862230676`) e **1 Meta** (`act_27798855556414269`) ativas; 23 + 25 descomissionadas em 25/11 (`cli_decommission`, 48 linhas `*_access_cleanup`); 1 grant vivo por plataforma e 1 conexão OAuth viva, todos do Gmail |
 | Meta | **desligada explícita**: var `META_HABILITADA=false` (a etapa grava `meta_reconcile` `{desligada: true}` e não derruba o job) |
 | Alertas | canal do Gmail + uptime + 2 métricas + **5 policies** (IDs no `infra-setup.md`), versionados em `scripts/infra/monitoramento_defs/`; e-mail do job falho forçado **chegou** (confirmado pelo Wellington em 25/11) |
+| Conversões offline | fora deste repo: n8n `LW6C5uJNEytDfp07` (Casador, versão `ca23ac9a`) → Data Manager API, login `7862230676`. Acesso provado com `validateOnly` em 30/11; **importação e upload agendado não medidos** ([handoff](session-2026-11-30-handoff.md)) |
 | Banco | o mesmo Supabase (Session Pooler `:5432`), 11 migrations, `audit_log` íntegro |
-| Catálogo | até **F215** (~6.400 linhas, 631 KB); 10 candidatos desta sessão no handoff (5 da parte 1, 5 da parte 2) |
+| Catálogo | até **F215** (~6.400 linhas, 631 KB); 12 candidatos sem catalogar: 10 no handoff de 24–25/11 e 2 no de 30/11 |
 
 **Projeto antigo `v4-ads-mcp` (`299432068772`):** dentro da organização `v4company.com`, faturamento
 **desligado em 24/11 às 21:30 BRT** pela própria conta `@v4company.com` (log de auditoria), serviço 503.
@@ -71,17 +75,23 @@ Nenhum. Os quatro de 25/11 fecharam no mesmo dia:
 
 ## Próximo trabalho (em ordem)
 
-1. **Meta:** BM e app próprios, system user all-targets (F64), parceria com o BM da MDO, 3 secrets e
+1. **Conversões offline:** conferir a `loc-22737` na ação `7628619509` (a partir de 02/12) e a primeira
+   linha nova que o Casador gravar.
+2. **Meta:** BM e app próprios, system user all-targets (F64), parceria com o BM da MDO, 3 secrets e
    `vars.META_BUSINESS_ID`.
-2. **Domínio próprio** na frente do Cloud Run (F67) — pré-requisito da verificação de marca do OAuth
+3. **Domínio próprio** na frente do Cloud Run (F67) — pré-requisito da verificação de marca do OAuth
    com redirect em domínio autorizado; o Básico já saiu sem ele.
-3. Pendências menores da migração: M1/M5/M6 do bootstrap; logo definitivo no lugar da marca "FC";
+4. Pendências menores da migração: M1/M5/M6 do bootstrap; logo definitivo no lugar da marca "FC";
    revisar privacidade e termos (rascunho; a verificação de marca usa as páginas da Vercel em
    `www.fluxocerto.dev.br`).
 
 ## Pendências que dependem do Wellington
 
-- Publicar o OAuth em Produção e entrar de novo (token emitido em Teste expira em 7 dias).
+- Publicar o OAuth em Produção e entrar de novo (token emitido em Teste expira em 7 dias). Se estiver em
+  Teste, a credencial Data Manager do n8n, conectada em 30/11, **cai por volta de 07/12**.
+- n8n: ver se `MO-TEMP-OCI-validateOnly-login` e `MO-Casador-DataManager-TEST` estão inativos; se a
+  credencial `Google Ads MDO JP` usa o cliente `299432068772`; e se a instância Evolution `Wellington
+  Ribeiro V4`, por onde saem os alertas, continua sua.
 - Search Console: verificar `fluxocerto.dev.br` com o Gmail (TXT no Registro.br) — a verificação de
   marca recusou por isso em 25/11.
 - MCC próprio; pedir à V4 que desvincule a MDO do MCC `6436352492` e do BM `619664032237208` **depois**
@@ -99,7 +109,7 @@ Nenhum. Os quatro de 25/11 fecharam no mesmo dia:
 | **F187** | resumo no topo × detalhe embaixo — 4 instâncias |
 | **F214** | log `conversion_upload_executed` diz `success` num upload 100% recusado quando o audit não pega conexão |
 | **F186** | smoke autenticado do `/mcp` desarmado no pipeline (`SMOKE_MCP_BEARER`) |
-| — | candidatos a finding desta sessão (só o Wellington cataloga, `/findings-add`): ver o [handoff](session-2026-11-24-25-handoff.md) |
+| — | candidatos a finding desta sessão (só o Wellington cataloga, `/findings-add`): ver os handoffs de [24–25/11](session-2026-11-24-25-handoff.md) e de [30/11](session-2026-11-30-handoff.md) |
 
 O defeito de cada finding está no [catálogo](findings-catalog.md). 🔑 A lição que atravessa todos:
 **existia a regra e não existia o mecanismo**.

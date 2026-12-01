@@ -24,12 +24,16 @@ This document records the cloud-console actions performed once to bootstrap the 
   recurso depois do `--apply`: `v4-ads-mcp-runtime`, `v4-ads-mcp-deploy`, `v4-ads-mcp-scheduler`; pool
   `github`/provider `github-provider` restrito a `BadWolf1509/v4-ads-mcp`; jobs `migrate`/`resync`/`backup`
   com `--command=/cnb/process/<tipo>`; bucket `gs://fluxo-certo-ads-backups` (UBLA, lifecycle 90d).
-- **Cloud Scheduler:** `v4-ads-mcp-resync-daily` e `v4-ads-mcp-backup-weekly` **PAUSADOS** (gate da
-  reconciliação no [`estado-atual.md`](estado-atual.md)). Despausar: `gcloud scheduler jobs resume <nome>
+- **Cloud Scheduler:** `v4-ads-mcp-resync-daily` e `v4-ads-mcp-backup-weekly` **ligados** desde 25/11.
+  Se pausar, religue com: `gcloud scheduler jobs resume <nome>
   --location=southamerica-east1 --project=fluxo-certo-ads`.
 - **Google Ads API:** nível **Básico** do projeto (Cloud Console → Google Ads API → Níveis de acesso,
   `console.cloud.google.com/google/ads-apis/overview?project=fluxo-certo-ads`). Teste → Exploração →
   Básico em 25/11; o Básico foi negado uma vez por falta de verificação de marca e aprovado depois.
+- **Data Manager API** (`datamanager.googleapis.com`): habilitada em 30/11 **à mão**, para a credencial do
+  n8n que envia conversões offline. O serviço não a usa, e ela **não está** na lista do
+  `bootstrap_projeto.py`: recriando o projeto, habilite de novo e crie o cliente OAuth web com redirect
+  `https://n8n.fluxocerto.dev.br/rest/oauth2-credential/callback`. Client ID e secret ficam na credencial do n8n.
 - **OAuth / marca:** tela de consentimento Externa; marca **não verificada** (Search Console do
   `fluxocerto.dev.br` ainda sem o Gmail). Em Teste, refresh token expira em 7 dias.
 - **Observabilidade (criada em 25/11, cópia exata do projeto antigo exportada pela REST API):** canal
@@ -39,7 +43,7 @@ This document records the cloud-console actions performed once to bootstrap the 
   (`6773825326335248563`), conta sem grant (`16467679565630814675`), avisos Meta de quota
   (`12935802224862145880`), `severity>=ERROR` do serviço (`15445270631082308889`) e uptime
   (`12935802224862142879`). O job falhou foi exercitado em 25/11 com uma execução forçada do backup
-  sem bucket; a chegada do e-mail é conferência do Wellington.
+  sem bucket; o e-mail chegou (confirmado pelo Wellington).
 - **Backup:** bucket `gs://fluxo-certo-ads-backups`, passado ao job por `BACKUP_BUCKET` (#286; sem ele o
   job falha fechado). Primeiro backup em 25/11 (13 tabelas, audit 12853); `v4-ads-mcp-backup-weekly`
   **ligado** desde 25/11.
@@ -51,7 +55,8 @@ This document records the cloud-console actions performed once to bootstrap the 
 - **GitHub:** secrets `GCP_PROJECT_ID=fluxo-certo-ads`, `GCP_REGION`, `GCP_WIF_PROVIDER`
   (`projects/505452482961/.../providers/github-provider`), `GCP_DEPLOY_SA`
   (`v4-ads-mcp-deploy@fluxo-certo-ads.iam.gserviceaccount.com`); vars `PUBLIC_BASE_URL` (obrigatória,
-  barra o deploy se vazia) e `META_BUSINESS_ID` (ausente → aviso, reconciliação Meta no-op).
+  barra o deploy se vazia) e `META_BUSINESS_ID` (ausente → aviso). Quem desliga a Meta é
+  `vars.META_HABILITADA=false`: sem ela, a reconciliação aborta e o job sai com 1 (medido em 25/11).
 
 ## Projeto anterior `v4-ads-mcp` (desligado em 24/11/2026) — referência
 

@@ -2,7 +2,7 @@
 
 > Desenho: [`2026-11-15-revogacao-na-desativacao-design.md`](../superpowers/specs/2026-11-15-revogacao-na-desativacao-design.md) ·
 > Plano: [`2026-11-15-revogacao-na-desativacao.md`](../superpowers/plans/2026-11-15-revogacao-na-desativacao.md).
-> Anterior: [`session-2026-11-15-handoff.md`](session-2026-11-15-handoff.md).
+> Anterior: [`session-2026-11-15-handoff.md`](../_archive/handoffs/session-2026-11-15-handoff.md).
 
 ## Origem
 
