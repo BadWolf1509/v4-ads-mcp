@@ -7,7 +7,8 @@ token (sonda 3 do spec 2026-12-04). Tres decisoes:
   devolve; valor monetario nos filtros NAO e convertido, porque a unidade varia por
   campo e nao foi medida;
 - o filtro de status roda no cliente, antes do corte: nao se mediu se a edge aceita
-  `filtering` (`adcreatives` nao aceita). `paging.next` sobrando marca `truncated`
+  `filtering` (`adcreatives` nao aceita), e com filtro a leitura vai ate
+  `LEITURA_MAX_COM_FILTRO` regras, nao ate `limit + 1`. `paging.next` sobrando marca `truncated`
   mesmo abaixo do limite, porque pode haver regra do status pedido ainda nao lida;
 - campo ausente, `""` ou spec vazio vira `None`, nunca `0` nem `{}`.
 """
@@ -22,6 +23,10 @@ from src.meta_ads.reports import run_meta_graph_get
 OPERACAO = "meta_get_ad_rules"
 STATUS_DE_REGRA: tuple[str, ...] = ("ENABLED", "DISABLED", "HAS_ISSUES")
 _TAMANHO_MAX_PAGINA = 100
+# Com filtro de status, a leitura vai ate este teto (o maximo da tool), e nao ate
+# `limit + 1` cruas: senao as regras do status pedido que estao depois das primeiras
+# linhas nunca sao lidas (achado da revisao final, 04/12).
+LEITURA_MAX_COM_FILTRO = 500
 _CAMPOS = "id,name,status,evaluation_spec,execution_spec,schedule_spec,created_time,updated_time"
 
 
@@ -61,7 +66,8 @@ async def listar_regras(
     ctx: ContextoMeta, ad_account_id: str, *, status: str | None, limit: int
 ) -> tuple[list[dict[str, Any]], bool]:
     """Le as regras, filtra por status (se pedido) e so entao corta. `(regras, truncated)`."""
-    edge, params = build_rules_call(ad_account_id, limit=limit)
+    leitura = max(limit, LEITURA_MAX_COM_FILTRO) if status else limit
+    edge, params = build_rules_call(ad_account_id, limit=leitura)
     linhas, sobrou_next = await ler_colecao(
         ctx,
         leitor=run_meta_graph_get,
@@ -69,7 +75,7 @@ async def listar_regras(
         edge=edge,
         params=params,
         operacao=OPERACAO,
-        limit=limit,
+        limit=leitura,
         params_summary={"ad_account_id": ad_account_id, "status": status},
     )
     if status:

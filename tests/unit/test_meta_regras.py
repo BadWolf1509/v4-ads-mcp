@@ -144,6 +144,30 @@ async def test_paging_next_marca_truncated_com_filtro() -> None:
     assert len(r) == 1 and t is True
 
 
+@pytest.mark.asyncio
+async def test_filtro_le_alem_do_limit_com_orcamento_real_de_pagina() -> None:
+    """Achado da revisao final: com `status`, a leitura nao pode parar em `limit + 1` cruas.
+
+    O mock respeita o orcamento da Graph: devolve so `params["limit"] * max_pages` linhas
+    e `paging.next` quando sobram. 35 DISABLED na frente, 5 ENABLED no fim.
+    """
+    todas = [{**_REGRA, "id": str(i), "status": "DISABLED"} for i in range(35)] + [
+        {**_REGRA, "id": f"e{i}"} for i in range(5)
+    ]
+
+    async def graph(**kw: Any) -> dict[str, Any]:
+        orcamento = int(kw["params"]["limit"]) * int(kw["max_pages"])
+        resp: dict[str, Any] = {"data": todas[:orcamento]}
+        if len(todas) > orcamento:
+            resp["paging"] = {"next": "u"}
+        return resp
+
+    with patch.object(regras, "run_meta_graph_get", AsyncMock(side_effect=graph)):
+        r, t = await regras.listar_regras(_ctx(), _CONTA, status="ENABLED", limit=10)
+    assert [x["id"] for x in r] == [f"e{i}" for i in range(5)]
+    assert t is False
+
+
 # ---------- tool ----------
 
 from src.mcp.tools import meta_get_ad_rules as tool  # noqa: E402
