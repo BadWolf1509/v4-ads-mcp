@@ -40,6 +40,12 @@ log = structlog.get_logger(__name__)
 # outros call sites Meta em httpx usavam (o OAuth pessoal, removido em 11/2026).
 _TIMEOUT_GRAPH = 30.0
 
+# Edges que nao pertencem a conta nenhuma, aceitas pelo guard F190 mesmo sem a conta
+# gateada no caminho. Lista FECHADA de pares exatos (edge, type): `/search` com outro
+# `type` le coisas que nenhum gate cobre, entao o `type` faz parte da chave. O gate
+# continua rodando sobre `ad_account_id`; so a amarracao edge-conta e dispensada.
+EDGES_GLOBAIS: frozenset[tuple[str, str]] = frozenset({("/search", "adgeolocation")})
+
 
 def _envelope_de_erro(corpo: str) -> tuple[int | None, int | None, str | None]:
     """`(code, error_subcode, message)` do envelope `{"error": {...}}` do Graph.
@@ -315,7 +321,8 @@ async def run_meta_graph_get(
     # "/act_12345/insights"` e True, entao o gate aprovaria act_1 e a leitura
     # sairia sobre act_12345. Delimitado por barras dos dois lados; o `+ "/"`
     # no fim de `edge` cobre a edge que termina no proprio id (sem path depois).
-    if f"/{ad_account_id}/" not in f"{edge}/":
+    edge_da_conta = f"/{ad_account_id}/" in f"{edge}/"
+    if not edge_da_conta and (edge, str((params or {}).get("type"))) not in EDGES_GLOBAIS:
         raise ValueError(
             f"edge {edge!r} nao contem a conta gateada {ad_account_id!r} — "
             "o gate de acesso e a requisicao apontam para contas diferentes."

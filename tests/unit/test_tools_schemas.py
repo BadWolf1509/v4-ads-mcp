@@ -253,6 +253,7 @@ def test_registry_e_a_lista_escrita():
         "meta_get_ad_preview",
         "meta_get_budget_pacing",
         "meta_search_targeting",
+        "meta_search_geolocation",
         "meta_get_delivery_estimate",
         "meta_get_pages",
         "get_recommendations",
