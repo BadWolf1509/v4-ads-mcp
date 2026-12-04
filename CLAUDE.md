@@ -8,7 +8,7 @@ Operado pelo Wellington para **um único cliente**, a Mestre da Obra JP + Cabede
 
 - **Production:** `https://v4-ads-mcp-505452482961.southamerica-east1.run.app` — projeto GCP **`fluxo-certo-ads`** (Gmail do Wellington é owner e paga; migrado em 25/11 do `v4-ads-mcp`, que ficou na organização da V4 com faturamento desligado). Custom domain pendente (F67, via LB).
 - **Google Ads:** sem MCC próprio — login-customer-id **provisório** `7862230676` (a MDO, acesso direto do Gmail). API no nível **Básico** do projeto. O MCC `6436352492` é da V4.
-- **Meta Ads:** **desligada** até BM, app e system user próprios (secrets `" "`). O BM `619664032237208` e o app `1522411803012799` são da V4.
+- **Meta Ads:** **desligada** até o token do system user subir (secrets `" "`). O BM `619664032237208` é do Wellington (decisão de 04/12) e volta com o system user de antes. A Meta do produto **complementa o MCP oficial** da Meta: ver `estado-atual.md`.
 - **Admin:** `wellington.ribeiro.eng@gmail.com` (os gestores `@v4company` estão sendo desativados — ver `estado-atual.md`)
 
 ## Stack

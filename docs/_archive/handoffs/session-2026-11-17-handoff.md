@@ -1,8 +1,8 @@
 # Sessão de 15–17/11 — Handoff (faxina P0–P6, revogação na desativação, F212–F215)
 
-> Desenho: [`2026-11-15-revogacao-na-desativacao-design.md`](../superpowers/specs/2026-11-15-revogacao-na-desativacao-design.md) ·
-> Plano: [`2026-11-15-revogacao-na-desativacao.md`](../superpowers/plans/2026-11-15-revogacao-na-desativacao.md).
-> Anterior: [`session-2026-11-15-handoff.md`](../_archive/handoffs/session-2026-11-15-handoff.md).
+> Desenho: [`2026-11-15-revogacao-na-desativacao-design.md`](../../superpowers/specs/2026-11-15-revogacao-na-desativacao-design.md) ·
+> Plano: [`2026-11-15-revogacao-na-desativacao.md`](../../superpowers/plans/2026-11-15-revogacao-na-desativacao.md).
+> Anterior: [`session-2026-11-15-handoff.md`](session-2026-11-15-handoff.md).
 
 ## Origem
 
