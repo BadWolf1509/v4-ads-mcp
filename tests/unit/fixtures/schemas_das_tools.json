@@ -3276,6 +3276,64 @@
     "_meta": {
       "com.v4company/bucket": "defer"
     },
+    "description": "[DEFER] Busca chaves de localização da Meta (cidade, região, CEP, país) por texto, para montar o targeting de um conjunto: a `key` de uma cidade vai em `geo_locations.cities[].key`. Uma conta por chamada (`ad_account_id` passa pelo controle de acesso). Cada resultado traz `key`, `nome`, `tipo`, `regiao`, `regiao_id`, `pais`, `codigo_pais`, `cidade_principal` (só em CEP), `suporta_regiao` e `suporta_cidade`. Nomes iguais em estados diferentes voltam como linhas separadas: confira `regiao` antes de usar a `key`. `null` = a Meta não informou, não é zero. `truncated: true` = há evidência de corte; `truncated: null` = sem evidência, mas a Meta não informa se há mais (`truncated_motivo`). Somente leitura.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "ad_account_id": {
+          "description": "Meta ad account ID (formato act_<numeric>). Use meta_list_my_ad_accounts pra descobrir IDs disponíveis.",
+          "pattern": "^act_\\d+$",
+          "type": "string"
+        },
+        "country_code": {
+          "default": "BR",
+          "description": "País da busca, em 2 letras (ISO). Padrão: BR.",
+          "pattern": "^[A-Za-z]{2}$",
+          "type": "string"
+        },
+        "limit": {
+          "default": 25,
+          "description": "Máximo de resultados (padrão 25, máximo 100).",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "location_types": {
+          "default": [
+            "city"
+          ],
+          "description": "Tipos de local: country, region, city, zip. Padrão: city.",
+          "items": {
+            "enum": [
+              "country",
+              "region",
+              "city",
+              "zip"
+            ],
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "type": "array"
+        },
+        "q": {
+          "description": "Texto da busca (ao menos 2 caracteres), por exemplo o nome da cidade.",
+          "minLength": 2,
+          "type": "string"
+        }
+      },
+      "required": [
+        "ad_account_id",
+        "q"
+      ],
+      "type": "object"
+    },
+    "name": "meta_search_geolocation"
+  },
+  {
+    "_meta": {
+      "com.v4company/bucket": "defer"
+    },
     "description": "[DEFER] Busca interesses e segmentações de UMA conta Meta Ads por texto (uma conta por chamada). Cada resultado traz `id`, `nome`, `tipo`, `caminho` (hierarquia), `audiencia_minima` e `audiencia_maxima` (faixa de alcance, limites separados) e `descricao`. `null` = a Meta não informou, não é zero. `truncated: true` = há evidência de corte (a Meta devolveu o `limit` ou mais, ou indicou próxima página); refine o texto ou aumente o limite (máximo 100). `truncated: null` = sem evidência de corte, mas a Meta não informa se existem mais resultados (`truncated_motivo`): o conjunto muda conforme o `limit`, então nunca há `false`. Somente leitura.",
     "inputSchema": {
       "additionalProperties": false,

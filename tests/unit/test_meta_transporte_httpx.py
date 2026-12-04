@@ -271,3 +271,87 @@ async def test_colisao_de_substring_entre_contas_e_recusada() -> None:
             params={"level": "campaign"},
             operation_name="meta_get_campaign_performance",
         )
+
+
+# --- Lista fechada de edges globais (plano 2026-12-04, Task 1) ---------------
+#
+# `/search` nao contem conta nenhuma, entao o guard F190 recusaria. A excecao e
+# um PAR exato (edge, type): `/search` com outro `type` le coisas que nenhum
+# gate cobre, e qualquer outra edge global continua recusada.
+
+
+async def _chamar_edge_global(
+    edge: str,
+    params: dict[str, Any],
+    *,
+    permitido: bool = True,
+    vistos: list[httpx.Request] | None = None,
+) -> list[httpx.Request]:
+    """`vistos` vem do chamador quando a chamada levanta: o retorno nao chega a ele."""
+    from src.meta_ads import reports
+
+    vistos = [] if vistos is None else vistos
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        vistos.append(request)
+        return httpx.Response(200, json={"data": [], "paging": {}})
+
+    cliente_real = httpx.AsyncClient(
+        transport=httpx.MockTransport(handler), timeout=reports._TIMEOUT_GRAPH
+    )
+    with (
+        patch.object(reports.httpx, "AsyncClient", MagicMock(return_value=cliente_real)),
+        patch.object(
+            reports.manager_meta_account_access,
+            "can_manager_access",
+            AsyncMock(return_value=permitido),
+        ),
+        patch.object(reports.connection, "get_pool", return_value=_pool()),
+        patch.object(reports.audit_log, "record", AsyncMock(return_value=1)),
+    ):
+        await reports.run_meta_graph_get(
+            manager_id=uuid4(),
+            session_id=uuid4(),
+            ad_account_id="act_1",
+            edge=edge,
+            params=params,
+            operation_name="meta_search_geolocation",
+        )
+    return vistos
+
+
+@pytest.mark.asyncio
+async def test_edge_global_permitida_passa_e_vai_para_search() -> None:
+    vistos = await _chamar_edge_global("/search", {"type": "adgeolocation", "q": "x"})
+    assert len(vistos) == 1
+    assert vistos[0].url.path.endswith("/search")
+
+
+@pytest.mark.asyncio
+async def test_search_com_outro_type_e_recusado() -> None:
+    with pytest.raises(ValueError, match="act_1"):
+        await _chamar_edge_global("/search", {"type": "adinterest", "q": "x"})
+
+
+@pytest.mark.asyncio
+async def test_search_sem_type_e_recusado() -> None:
+    with pytest.raises(ValueError):
+        await _chamar_edge_global("/search", {})
+
+
+@pytest.mark.asyncio
+async def test_edge_global_fora_da_lista_e_recusada() -> None:
+    with pytest.raises(ValueError):
+        await _chamar_edge_global("/me/adaccounts", {"type": "adgeolocation"})
+
+
+@pytest.mark.asyncio
+async def test_gate_continua_negando_na_edge_global() -> None:
+    from src.meta_ads.client import MetaAccessDeniedError
+
+    vistos: list[httpx.Request] = []
+    with pytest.raises(MetaAccessDeniedError):
+        await _chamar_edge_global(
+            "/search", {"type": "adgeolocation", "q": "x"}, permitido=False, vistos=vistos
+        )
+    assert vistos == [], "o gate tem de negar ANTES de qualquer requisicao a Graph"

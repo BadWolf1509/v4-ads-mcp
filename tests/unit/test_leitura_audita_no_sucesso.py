@@ -100,6 +100,7 @@ COMO_CADA_TOOL_AUDITA: dict[str, str] = {
     "meta_get_pages": "delega:meta_ads/colecao.py:ler_colecao",
     "meta_get_performance_breakdown": "executor",
     "meta_list_my_ad_accounts": "registro_direto",
+    "meta_search_geolocation": "delega:meta_ads/geolocalizacao.py:buscar_geolocalizacao",
     "meta_search_targeting": "delega:meta_ads/segmentacao.py:buscar_segmentacao",
     "plan_keyword_ideas": "delega:google_ads/keyword_planning.py:run_keyword_planning",
     "remove_ad": "mutacao",
