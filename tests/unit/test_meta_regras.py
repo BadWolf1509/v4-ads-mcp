@@ -142,3 +142,78 @@ async def test_paging_next_marca_truncated_com_filtro() -> None:
     with p:
         r, t = await regras.listar_regras(_ctx(), _CONTA, status="ENABLED", limit=10)
     assert len(r) == 1 and t is True
+
+
+# ---------- tool ----------
+
+from src.mcp.tools import meta_get_ad_rules as tool  # noqa: E402
+from src.meta_ads.errors import MetaAdsFriendlyError  # noqa: E402
+
+
+@pytest.mark.asyncio
+async def test_tool_sucesso_forma_do_envelope() -> None:
+    g, p = _graph({"data": [_REGRA]})
+    with p:
+        r = await tool.meta_get_ad_rules({"ad_account_id": _CONTA})
+    assert r["status"] == "success"
+    assert r["ad_account_id"] == _CONTA
+    assert r["status_filtro"] is None
+    assert r["rules"][0]["id"] == "120"
+    assert r["total_returned"] == 1
+    assert r["truncated"] is False
+    assert "truncated_hint" not in r
+
+
+@pytest.mark.asyncio
+async def test_tool_status_filtra() -> None:
+    g, p = _graph({"data": [_REGRA]})
+    with p:
+        r = await tool.meta_get_ad_rules({"ad_account_id": _CONTA, "status": "DISABLED"})
+    assert r["rules"] == []
+    assert r["status_filtro"] == "DISABLED"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("st", ["DELETED", "ativo", "enabled"])
+async def test_tool_status_invalido_erra_sem_chamar_a_graph(st: str) -> None:
+    g, p = _graph({"data": []})
+    with p:
+        r = await tool.meta_get_ad_rules({"ad_account_id": _CONTA, "status": st})
+    assert r["status"] == "error"
+    g.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("limit", [0, 501])
+async def test_tool_limit_fora_da_faixa_erra(limit: int) -> None:
+    g, p = _graph({"data": []})
+    with p:
+        r = await tool.meta_get_ad_rules({"ad_account_id": _CONTA, "limit": limit})
+    assert r["status"] == "error"
+    g.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_tool_truncated_traz_hint() -> None:
+    g, p = _graph({"data": [_REGRA, {**_REGRA, "id": "121"}]})
+    with p:
+        r = await tool.meta_get_ad_rules({"ad_account_id": _CONTA, "limit": 1})
+    assert r["truncated"] is True
+    assert r["truncated_hint"]
+
+
+@pytest.mark.asyncio
+async def test_tool_erro_da_graph_vira_envelope() -> None:
+    g, p = _graph([MetaAdsFriendlyError("falhou", retryable=False)])
+    with p:
+        r = await tool.meta_get_ad_rules({"ad_account_id": _CONTA})
+    assert r == {"status": "error", "error_message": "falhou"}
+
+
+def test_tool_schema() -> None:
+    s = tool._SCHEMA
+    assert s["required"] == ["ad_account_id"]
+    assert s["additionalProperties"] is False
+    assert s["properties"]["status"]["enum"] == list(regras.STATUS_DE_REGRA)
+    lim = s["properties"]["limit"]
+    assert (lim["minimum"], lim["maximum"], lim["default"]) == (1, 500, 100)

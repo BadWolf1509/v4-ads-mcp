@@ -256,6 +256,7 @@ def test_registry_e_a_lista_escrita():
         "meta_search_geolocation",
         "meta_get_delivery_estimate",
         "meta_get_pages",
+        "meta_get_ad_rules",
         "get_recommendations",
         "get_campaign_performance",
         "get_change_history",
