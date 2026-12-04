@@ -2876,6 +2876,43 @@
   },
   {
     "_meta": {
+      "com.v4company/bucket": "defer"
+    },
+    "description": "[DEFER] Lista as regras automatizadas de UMA conta Meta Ads (uma conta por chamada). Somente leitura. Por regra: `id`, `nome`, `status`, `avaliacao` (condição: `evaluation_spec`), `execucao` (ação: `execution_spec`), `agenda` (`schedule_spec`), `criada_em` e `atualizada_em`. Os specs vêm como a Meta devolve: valores monetários nos filtros NÃO são convertidos, porque a unidade varia por campo e não foi medida; confira a unidade antes de comparar com BRL. O filtro `status` age depois da leitura: `truncated: true` = pode haver mais regras, inclusive do status pedido; aumente o `limit`. Conta sem regras devolve `rules: []`; `null` = a Meta não informou.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "ad_account_id": {
+          "description": "Meta ad account ID (formato act_<numeric>). Use meta_list_my_ad_accounts pra descobrir IDs disponíveis.",
+          "pattern": "^act_\\d+$",
+          "type": "string"
+        },
+        "limit": {
+          "default": 100,
+          "description": "Máximo de regras devolvidas (padrão 100, máximo 500).",
+          "maximum": 500,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "status": {
+          "description": "Filtra pelo status da regra (ENABLED, DISABLED, HAS_ISSUES). Omitido, vêm todas as que a Meta devolver.",
+          "enum": [
+            "ENABLED",
+            "DISABLED",
+            "HAS_ISSUES"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "ad_account_id"
+      ],
+      "type": "object"
+    },
+    "name": "meta_get_ad_rules"
+  },
+  {
+    "_meta": {
       "anthropic/alwaysLoad": true,
       "com.v4company/bucket": "always"
     },

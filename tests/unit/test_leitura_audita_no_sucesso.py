@@ -93,6 +93,7 @@ COMO_CADA_TOOL_AUDITA: dict[str, str] = {
     "meta_get_ad_set_performance": "executor",
     "meta_get_budget_pacing": "executor",
     "meta_get_campaign_performance": "executor",
+    "meta_get_ad_rules": "delega:meta_ads/colecao.py:ler_colecao",
     "meta_get_change_history": "delega:meta_ads/historico.py:listar_atividades",
     "meta_get_creatives": "delega:meta_ads/criativos.py:listar_criativos",
     "meta_get_delivery_estimate": "delega:meta_ads/segmentacao.py:estimar_entrega",
